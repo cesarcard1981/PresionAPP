@@ -142,14 +142,29 @@ body {
 }
 
 .logo-icon {
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    background: transparent;
     width: 40px;
     height: 40px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+}
+
+.logo-icon img,
+.onboarding-logo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.onboarding-logo {
+    background: transparent;
+    padding: 0;
+    overflow: hidden;
 }
 
 .logo-section h1 {
@@ -487,6 +502,17 @@ body {
 .canvas-wrapper {
     height: 350px;
     position: relative;
+}
+
+.chart-caption {
+    margin-top: 0.35rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.card-header > div:first-child {
+    min-width: 0;
 }
 
 /* History Table */
@@ -1105,9 +1131,16 @@ html {
 .account-error { color:#b91c1c;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:var(--radius-sm);padding:0.65rem 0.8rem;font-size:0.85rem;margin-top:0.75rem; }
 .pdf-summary { background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem 1rem;margin-bottom:1rem;font-size:0.9rem;line-height:1.5; }
 .pdf-summary p { margin:0.2rem 0; }
+.format-grid { display:grid; gap:0.75rem; }
+.format-card { display:flex; flex-direction:column; align-items:flex-start; gap:0.3rem; width:100%; text-align:left; padding:0.95rem 1rem; border-radius:var(--radius-md); border:1px solid var(--border); background:var(--bg); color:var(--text-main); cursor:pointer; }
+.format-card strong { font-size:1rem; }
+.format-card span { color:var(--text-muted); font-size:0.85rem; font-weight:500; line-height:1.4; }
+.format-card:hover, .format-card.active { border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,0.12); }
+.export-pdf-panel { margin-top:1rem; }
+.pdf-chart-host { position:fixed; left:-10000px; top:0; width:1400px; height:720px; pointer-events:none; opacity:0; }
 .toast { position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%) translateY(12px);background:#0f172a;color:white;padding:0.7rem 1rem;border-radius:999px;font-size:0.85rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity 0.2s ease, transform 0.2s ease;z-index:12000;max-width:calc(100vw - 2rem);text-align:center; }
 .toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
-#settingsModal .modal-content, #accountModal .modal-content, #pdfModal .modal-content, #entryModal .modal-content { max-height:90vh;overflow-y:auto;width:min(560px, calc(100vw - 2rem)); }
+#settingsModal .modal-content, #accountModal .modal-content, #exportModal .modal-content, #importModal .modal-content, #entryModal .modal-content { max-height:90vh;overflow-y:auto;width:min(560px, calc(100vw - 2rem)); }
 .avatar-option { width:35px;height:35px;border-radius:50%;cursor:pointer;border:2px solid transparent; }
 .top-bar { gap:0.75rem; }
 .actions { flex-wrap:wrap; justify-content:flex-end; }
@@ -1147,6 +1180,9 @@ html {
         gap: 0.5rem;
     }
     .data-toolbar { margin: 0 0 1rem; }
+    .data-toolbar .btn-secondary { flex: 1; justify-content: center; }
+    .chart-caption { font-size: 0.78rem; }
+    .card-header { flex-wrap: wrap; gap: 0.75rem; }
     .toast { bottom: 5.2rem; }
     .actions .btn-secondary,
     .actions .btn-primary {
@@ -1218,7 +1254,7 @@ html {
     .chart-container {
         padding: 1.25rem;
     }
-    .canvas-wrapper { height: 220px; }
+    .canvas-wrapper { height: 260px; }
     .chart-filters button {
         padding: 0.4rem 0.75rem;
         font-size: 0.8rem;

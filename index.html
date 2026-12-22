@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>PresionApp | Seguimiento de presión arterial</title>
     <meta name="description" content="Registro local de presión arterial, con respaldo opcional en la nube.">
-    <meta name="theme-color" content="#6366f1">
+    <meta name="theme-color" content="#0f766e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="PresionApp">
     <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/logo.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <link rel="stylesheet" href="./style.css">
@@ -47,7 +48,7 @@
 <div id="onboardingModal" class="modal onboarding-modal">
     <div class="modal-content onboarding-content">
         <div class="onboarding-step" id="step1">
-            <div class="onboarding-icon"><i data-lucide="activity"></i></div>
+            <div class="onboarding-icon onboarding-logo"><img src="./icons/logo.svg" alt=""></div>
             <h2>Bienvenido a <span>PresionApp</span></h2>
             <p class="onboarding-sub">Tus mediciones quedan en este dispositivo. El respaldo en la nube es opcional.</p>
             <div class="onboarding-fields">
@@ -98,7 +99,7 @@
 <div class="app-container" id="appMain">
     <aside class="sidebar">
         <div class="logo-section">
-            <div class="logo-icon"><i data-lucide="activity"></i></div>
+            <div class="logo-icon"><img src="./icons/logo.svg" alt="PresionApp"></div>
             <h1>Presion<span>App</span></h1>
             <button id="sidebarToggle" class="sidebar-toggle-btn" type="button" aria-label="Contraer menú"><i data-lucide="chevron-left"></i></button>
         </div>
@@ -132,18 +133,16 @@
             <span id="syncChip" class="sync-chip" data-state="local" aria-live="polite">Solo en este dispositivo</span>
             <div class="actions">
                 <button class="btn-secondary" id="cloudBtn" type="button"><i data-lucide="cloud"></i> <span id="cloudBtnLabel">Respaldar en la nube</span></button>
-                <button class="btn-secondary" id="exportPdfBtn" type="button"><i data-lucide="file-text"></i> <span data-i18n="export_pdf">Exportar PDF</span></button>
                 <button class="btn-primary" id="newEntryBtn" type="button"><i data-lucide="plus"></i> <span data-i18n="new_entry">Nueva Medición</span></button>
                 <button class="btn-icon" id="reminderBtn" type="button" title="Recordatorios" aria-label="Recordatorios"><i data-lucide="bell"></i></button>
             </div>
         </header>
 
-        <div class="data-toolbar" aria-label="Respaldos y exportación">
-            <button class="btn-secondary" id="exportJsonBtn" type="button">Exportar backup (JSON)</button>
-            <button class="btn-secondary" id="importJsonBtn" type="button">Importar backup (JSON)</button>
-            <button class="btn-secondary" id="exportCsvBtn" type="button">Exportar CSV</button>
-            <button class="btn-secondary" id="shareCsvBtn" type="button">Compartir</button>
+        <div class="data-toolbar" aria-label="Importar y exportar mediciones">
+            <button class="btn-secondary" id="importBtn" type="button"><i data-lucide="upload"></i> <span data-i18n="import_readings">Importar mediciones</span></button>
+            <button class="btn-secondary" id="exportBtn" type="button"><i data-lucide="download"></i> <span data-i18n="export_readings">Exportar mediciones</span></button>
             <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+            <input type="file" id="importCsvInput" accept=".csv,text/csv" hidden>
         </div>
 
         <div id="emptyState" class="empty-state">
@@ -202,7 +201,10 @@
 
             <div class="chart-container full-width" id="chart">
                 <div class="card-header">
-                    <h2 data-i18n="weekly_trend">Tendencia Semanal</h2>
+                    <div>
+                        <h2 id="chartTitle" data-i18n="weekly_trend">Tendencia Semanal</h2>
+                        <p id="chartCaption" class="chart-caption" data-i18n="weekly_caption">Líneas y puntos por toma, con la zona objetivo del perfil.</p>
+                    </div>
                     <div class="chart-filters">
                         <button class="active" type="button" data-days="7" data-i18n="filter_7">7 Días</button>
                         <button type="button" data-days="30" data-i18n="filter_30">30 Días</button>
@@ -386,25 +388,62 @@
     </div>
 </div>
 
-<div id="pdfModal" class="modal">
+<div id="importModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h2>Informe para el médico</h2>
+            <h2 data-i18n="import_readings">Importar mediciones</h2>
             <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label for="pdfFrom">Desde</label>
-                <input type="date" id="pdfFrom">
-            </div>
-            <div class="form-group">
-                <label for="pdfTo">Hasta</label>
-                <input type="date" id="pdfTo">
-            </div>
+        <p class="account-copy" data-i18n="import_help">Elegí el formato. Si una medición ya existe, no se duplica.</p>
+        <div class="format-grid">
+            <button class="format-card" id="importJsonChoice" type="button">
+                <strong>JSON</strong>
+                <span data-i18n="import_json_help">Backup completo de PresionApp, con perfil y mediciones.</span>
+            </button>
+            <button class="format-card" id="importCsvChoice" type="button">
+                <strong>CSV</strong>
+                <span data-i18n="import_csv_help">Planilla con fecha, hora, sistólica, diastólica, pulso y notas.</span>
+            </button>
         </div>
-        <div id="pdfSummary" class="pdf-summary" aria-live="polite"></div>
-        <button class="btn-submit" id="generatePdfBtn" type="button">Generar PDF</button>
-        <button class="btn-secondary" id="pdfCsvBtn" type="button" style="width:100%;justify-content:center;margin-top:0.75rem;">Exportar CSV del período</button>
+    </div>
+</div>
+
+<div id="exportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 data-i18n="export_readings">Exportar mediciones</h2>
+            <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
+        </div>
+        <p class="account-copy" data-i18n="export_help">Elegí el formato. El PDF incluye el rango de fechas y los gráficos semanal y mensual.</p>
+        <div class="format-grid">
+            <button class="format-card" id="exportPdfChoice" type="button">
+                <strong>PDF</strong>
+                <span data-i18n="export_pdf_help">Informe para el médico, con tabla y gráficos.</span>
+            </button>
+            <button class="format-card" id="exportCsvChoice" type="button">
+                <strong>CSV</strong>
+                <span data-i18n="export_csv_help">Planilla para abrir en Excel o Google Sheets.</span>
+            </button>
+            <button class="format-card" id="exportJsonChoice" type="button">
+                <strong>JSON</strong>
+                <span data-i18n="export_json_help">Backup completo para restaurar en PresionApp.</span>
+            </button>
+        </div>
+        <div id="exportPdfPanel" class="export-pdf-panel hidden">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pdfFrom">Desde</label>
+                    <input type="date" id="pdfFrom">
+                </div>
+                <div class="form-group">
+                    <label for="pdfTo">Hasta</label>
+                    <input type="date" id="pdfTo">
+                </div>
+            </div>
+            <div id="pdfSummary" class="pdf-summary" aria-live="polite"></div>
+            <button class="btn-submit" id="generatePdfBtn" type="button">Generar PDF</button>
+        </div>
+        <button class="btn-secondary hidden" id="shareCsvBtn" type="button" style="width:100%;justify-content:center;margin-top:0.75rem;">Compartir CSV</button>
     </div>
 </div>
 
@@ -415,6 +454,16 @@
             <button class="close-modal" id="closeEntry" type="button" aria-label="Cerrar">&times;</button>
         </div>
         <form id="entryForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="entryDate" data-i18n="date">Fecha</label>
+                    <input type="date" id="entryDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="entryTime" data-i18n="time">Hora</label>
+                    <input type="time" id="entryTime" required>
+                </div>
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label for="systolic" data-i18n="systolic">Sistólica (Alta)</label>
@@ -468,6 +517,11 @@
             <button type="submit" class="btn-submit" data-i18n="save_entry">Guardar Registro</button>
         </form>
     </div>
+</div>
+
+<div id="pdfChartHost" class="pdf-chart-host" aria-hidden="true">
+    <canvas id="pdfWeeklyChart" width="1400" height="720"></canvas>
+    <canvas id="pdfMonthlyChart" width="1400" height="720"></canvas>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
