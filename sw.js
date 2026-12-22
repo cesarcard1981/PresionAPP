@@ -2,7 +2,7 @@
    Todas las rutas son relativas para funcionar en GitHub Pages
    (por ejemplo https://cesarcard1981.github.io/PresionAPP/). */
 
-const CACHE = 'presionapp-v2';
+const CACHE = 'presionapp-v3';
 const ASSETS = [
     './',
     './index.html',
