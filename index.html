@@ -47,51 +47,53 @@
 
 <div id="onboardingModal" class="modal onboarding-modal">
     <div class="modal-content onboarding-content">
-        <div class="onboarding-step" id="step1">
-            <div class="onboarding-icon onboarding-logo"><img src="./icons/logo.svg" alt=""></div>
-            <h2>Bienvenido a <span>PresionApp</span></h2>
-            <p class="onboarding-sub">Tus mediciones quedan en este dispositivo. El respaldo en la nube es opcional.</p>
-            <div class="onboarding-fields">
-                <div class="form-group">
-                    <label for="ob_name">Nombre (opcional)</label>
-                    <input type="text" id="ob_name" placeholder="Ej: Ana" autocomplete="name">
-                </div>
-                <div class="form-group">
-                    <label for="ob_age">¿Cuántos años tenés?</label>
-                    <input type="number" id="ob_age" placeholder="Ej: 55" min="1" max="130">
-                </div>
-                <div class="form-group">
-                    <label>¿Tomás medicación para la presión?</label>
-                    <div class="toggle-group">
-                        <button class="toggle-btn active" type="button" data-val="no" id="medNo">No</button>
-                        <button class="toggle-btn" type="button" data-val="si" id="medSi">Sí</button>
-                    </div>
-                </div>
-            </div>
-            <button class="btn-submit" id="onboardingNext" type="button">Siguiente →</button>
-            <button class="btn-text" id="onboardingSkip" type="button" style="margin-top:0.75rem;display:block;width:100%;text-align:center;">Omitir por ahora</button>
-        </div>
-        <div class="onboarding-step hidden" id="step2">
-            <div class="onboarding-icon" style="background:rgba(16,185,129,0.1);color:#10b981"><i data-lucide="target"></i></div>
-            <h2>Valores <span>objetivo</span></h2>
-            <p class="onboarding-sub">Podés dejar los valores estándar o personalizarlos según indicación médica.</p>
-            <div class="onboarding-fields">
-                <div class="form-row">
+        <div class="modal-body onboarding-body">
+            <div class="onboarding-step" id="step1">
+                <div class="onboarding-icon onboarding-logo"><img src="./icons/logo.svg" alt=""></div>
+                <h2>Bienvenido a <span>PresionApp</span></h2>
+                <p class="onboarding-sub">Tus mediciones quedan en este dispositivo. El respaldo en la nube es opcional.</p>
+                <div class="onboarding-fields">
                     <div class="form-group">
-                        <label for="ob_targetSys">Sistólica objetivo</label>
-                        <input type="number" id="ob_targetSys" placeholder="120" value="120" min="60" max="260">
+                        <label for="ob_name">Nombre (opcional)</label>
+                        <input type="text" id="ob_name" placeholder="Ej: Ana" autocomplete="name">
                     </div>
                     <div class="form-group">
-                        <label for="ob_targetDia">Diastólica objetivo</label>
-                        <input type="number" id="ob_targetDia" placeholder="80" value="80" min="30" max="160">
+                        <label for="ob_age">¿Cuántos años tenés?</label>
+                        <input type="number" id="ob_age" placeholder="Ej: 55" min="1" max="130">
+                    </div>
+                    <div class="form-group">
+                        <label>¿Tomás medicación para la presión?</label>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active" type="button" data-val="no" id="medNo">No</button>
+                            <button class="toggle-btn" type="button" data-val="si" id="medSi">Sí</button>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="ob_reminderTime">Recordatorio diario (opcional)</label>
-                    <input type="time" id="ob_reminderTime">
-                </div>
+                <button class="btn-submit" id="onboardingNext" type="button">Siguiente →</button>
+                <button class="btn-text" id="onboardingSkip" type="button" style="margin-top:0.75rem;display:block;width:100%;text-align:center;">Omitir por ahora</button>
             </div>
-            <button class="btn-submit" id="onboardingFinish" type="button">Empezar a registrar</button>
+            <div class="onboarding-step hidden" id="step2">
+                <div class="onboarding-icon" style="background:rgba(16,185,129,0.1);color:#10b981"><i data-lucide="target"></i></div>
+                <h2>Valores <span>objetivo</span></h2>
+                <p class="onboarding-sub">Podés dejar los valores estándar o personalizarlos según indicación médica.</p>
+                <div class="onboarding-fields">
+                    <div class="form-row form-row-pair">
+                        <div class="form-group">
+                            <label for="ob_targetSys">Sistólica objetivo</label>
+                            <input type="number" id="ob_targetSys" placeholder="120" value="120" min="60" max="260">
+                        </div>
+                        <div class="form-group">
+                            <label for="ob_targetDia">Diastólica objetivo</label>
+                            <input type="number" id="ob_targetDia" placeholder="80" value="80" min="30" max="160">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ob_reminderTime">Recordatorio diario (opcional)</label>
+                        <input type="time" id="ob_reminderTime">
+                    </div>
+                </div>
+                <button class="btn-submit" id="onboardingFinish" type="button">Empezar a registrar</button>
+            </div>
         </div>
     </div>
 </div>
@@ -255,7 +257,7 @@
             <h2>Recordatorios</h2>
             <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <div class="reminder-body">
+        <div class="modal-body reminder-body">
             <p class="reminder-note" data-i18n="reminder_local_note">Las alertas locales funcionan mientras la app esté abierta. Si cerrás la pestaña o la app, el navegador no puede mostrarlas.</p>
             <div class="form-group">
                 <label for="reminder1Input">Recordatorio 1</label>
@@ -280,7 +282,7 @@
             <h2 data-i18n="settings">Ajustes</h2>
             <button class="close-modal" id="closeSettings" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <div class="settings-body">
+        <div class="modal-body settings-body">
             <div class="setting-item">
                 <div class="setting-info">
                     <h3 data-i18n="dark_mode">Modo Oscuro</h3>
@@ -326,7 +328,7 @@
                     <label for="settingsName">Nombre</label>
                     <input type="text" id="settingsName" placeholder="Ej: Ana">
                 </div>
-                <div class="form-row" style="width:100%">
+                <div class="form-row form-row-pair" style="width:100%">
                     <div class="form-group" style="margin-bottom:0">
                         <label for="settingsAge">Edad</label>
                         <input type="number" id="settingsAge" placeholder="Ej: 55" min="1" max="130">
@@ -339,7 +341,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="form-row" style="width:100%">
+                <div class="form-row form-row-pair" style="width:100%">
                     <div class="form-group" style="margin-bottom:0">
                         <label for="settingsTargetSys">Sistólica objetivo</label>
                         <input type="number" id="settingsTargetSys" placeholder="120" min="60" max="260">
@@ -368,6 +370,7 @@
             <h2>Cuenta y respaldo</h2>
             <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
         </div>
+        <div class="modal-body">
         <div id="accountSignedOut">
             <p class="account-copy">Podés usar PresionApp sin cuenta. Si entrás, las mediciones de este dispositivo se fusionan con tu cuenta y no se duplican.</p>
             <button class="btn-google" id="googleLoginBtn" type="button">
@@ -389,6 +392,7 @@
             <p class="account-note">Cerrar sesión no borra las mediciones guardadas en este dispositivo.</p>
         </div>
         <p id="accountError" class="account-error hidden" role="alert"></p>
+        </div>
     </div>
 </div>
 
@@ -398,16 +402,18 @@
             <h2 data-i18n="import_readings">Importar mediciones</h2>
             <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <p class="account-copy" data-i18n="import_help">Elegí el formato. Si una medición ya existe, no se duplica.</p>
-        <div class="format-grid">
-            <button class="format-card" id="importJsonChoice" type="button">
-                <strong>JSON</strong>
-                <span data-i18n="import_json_help">Backup completo de PresionApp, con perfil y mediciones.</span>
-            </button>
-            <button class="format-card" id="importCsvChoice" type="button">
-                <strong>CSV</strong>
-                <span data-i18n="import_csv_help">Planilla con fecha, hora, sistólica, diastólica, pulso y notas.</span>
-            </button>
+        <div class="modal-body">
+            <p class="account-copy" data-i18n="import_help">Elegí el formato. Si una medición ya existe, no se duplica.</p>
+            <div class="format-grid">
+                <button class="format-card" id="importJsonChoice" type="button">
+                    <strong>JSON</strong>
+                    <span data-i18n="import_json_help">Backup completo de PresionApp, con perfil y mediciones.</span>
+                </button>
+                <button class="format-card" id="importCsvChoice" type="button">
+                    <strong>CSV</strong>
+                    <span data-i18n="import_csv_help">Planilla con fecha, hora, sistólica, diastólica, pulso y notas.</span>
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -418,36 +424,38 @@
             <h2 data-i18n="export_readings">Exportar mediciones</h2>
             <button class="close-modal" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <p class="account-copy" data-i18n="export_help">Elegí el formato. El PDF incluye el rango de fechas y los gráficos semanal y mensual.</p>
-        <div class="format-grid">
-            <button class="format-card" id="exportPdfChoice" type="button">
-                <strong>PDF</strong>
-                <span data-i18n="export_pdf_help">Informe para el médico, con tabla y gráficos.</span>
-            </button>
-            <button class="format-card" id="exportCsvChoice" type="button">
-                <strong>CSV</strong>
-                <span data-i18n="export_csv_help">Planilla para abrir en Excel o Google Sheets.</span>
-            </button>
-            <button class="format-card" id="exportJsonChoice" type="button">
-                <strong>JSON</strong>
-                <span data-i18n="export_json_help">Backup completo para restaurar en PresionApp.</span>
-            </button>
-        </div>
-        <div id="exportPdfPanel" class="export-pdf-panel hidden">
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="pdfFrom">Desde</label>
-                    <input type="date" id="pdfFrom">
-                </div>
-                <div class="form-group">
-                    <label for="pdfTo">Hasta</label>
-                    <input type="date" id="pdfTo">
-                </div>
+        <div class="modal-body">
+            <p class="account-copy" data-i18n="export_help">Elegí el formato. El PDF incluye el rango de fechas y los gráficos semanal y mensual.</p>
+            <div class="format-grid">
+                <button class="format-card" id="exportPdfChoice" type="button">
+                    <strong>PDF</strong>
+                    <span data-i18n="export_pdf_help">Informe para el médico, con tabla y gráficos.</span>
+                </button>
+                <button class="format-card" id="exportCsvChoice" type="button">
+                    <strong>CSV</strong>
+                    <span data-i18n="export_csv_help">Planilla para abrir en Excel o Google Sheets.</span>
+                </button>
+                <button class="format-card" id="exportJsonChoice" type="button">
+                    <strong>JSON</strong>
+                    <span data-i18n="export_json_help">Backup completo para restaurar en PresionApp.</span>
+                </button>
             </div>
-            <div id="pdfSummary" class="pdf-summary" aria-live="polite"></div>
-            <button class="btn-submit" id="generatePdfBtn" type="button">Generar PDF</button>
+            <div id="exportPdfPanel" class="export-pdf-panel hidden">
+                <div class="form-row form-row-pair">
+                    <div class="form-group">
+                        <label for="pdfFrom">Desde</label>
+                        <input type="date" id="pdfFrom">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfTo">Hasta</label>
+                        <input type="date" id="pdfTo">
+                    </div>
+                </div>
+                <div id="pdfSummary" class="pdf-summary" aria-live="polite"></div>
+                <button class="btn-submit" id="generatePdfBtn" type="button">Generar PDF</button>
+            </div>
+            <button class="btn-secondary hidden" id="shareCsvBtn" type="button" style="width:100%;justify-content:center;margin-top:0.75rem;">Compartir CSV</button>
         </div>
-        <button class="btn-secondary hidden" id="shareCsvBtn" type="button" style="width:100%;justify-content:center;margin-top:0.75rem;">Compartir CSV</button>
     </div>
 </div>
 
@@ -457,68 +465,73 @@
             <h2 id="entryTitle" data-i18n="new_entry_title">Añadir Nueva Medición</h2>
             <button class="close-modal" id="closeEntry" type="button" aria-label="Cerrar">&times;</button>
         </div>
-        <form id="entryForm">
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="entryDate" data-i18n="date">Fecha</label>
-                    <input type="date" id="entryDate" required>
-                </div>
-                <div class="form-group">
-                    <label for="entryTime" data-i18n="time">Hora</label>
-                    <input type="time" id="entryTime" required>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="systolic" data-i18n="systolic">Sistólica (Alta)</label>
-                    <input type="number" id="systolic" placeholder="120" required min="40" max="300" inputmode="numeric">
-                </div>
-                <div class="form-group">
-                    <label for="diastolic" data-i18n="diastolic">Diastólica (Baja)</label>
-                    <input type="number" id="diastolic" placeholder="80" required min="20" max="200" inputmode="numeric">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="pulse"><span data-i18n="pulse_bpm">Pulso (BPM)</span> <small style="opacity:0.6" data-i18n="optional">(Opcional)</small></label>
-                <input type="number" id="pulse" placeholder="72" min="20" max="250" inputmode="numeric">
-            </div>
-            <div class="form-group">
-                <label for="notes" data-i18n="notes_field">Notas (Opcional)</label>
-                <textarea id="notes" placeholder="Ej: Después de caminar"></textarea>
-            </div>
-            <details class="optional-fields" id="optionalFields">
-                <summary data-i18n="optional_details">Detalles opcionales</summary>
-                <div class="form-row" style="margin-top:1rem">
+        <form id="entryForm" class="modal-form">
+            <div class="modal-body">
+                <div class="form-row form-row-datetime">
                     <div class="form-group">
-                        <label for="arm">Brazo</label>
-                        <select id="arm" class="profile-dropdown">
-                            <option value="">Sin especificar</option>
-                            <option value="izquierdo">Izquierdo</option>
-                            <option value="derecho">Derecho</option>
-                        </select>
+                        <label for="entryDate" data-i18n="date">Fecha</label>
+                        <input type="date" id="entryDate" required>
                     </div>
                     <div class="form-group">
-                        <label for="position">Posición</label>
-                        <select id="position" class="profile-dropdown">
-                            <option value="">Sin especificar</option>
-                            <option value="sentado">Sentado</option>
-                            <option value="acostado">Acostado</option>
-                            <option value="de_pie">De pie</option>
-                        </select>
+                        <label for="entryTime" data-i18n="time">Hora</label>
+                        <input type="time" id="entryTime" required>
                     </div>
                 </div>
-                <div class="form-group" style="margin-bottom:0">
-                    <label for="medicationTaken">Medicación</label>
-                    <select id="medicationTaken" class="profile-dropdown">
-                        <option value="">Sin indicar</option>
-                        <option value="si">Tomé la medicación</option>
-                        <option value="no">No la tomé</option>
-                    </select>
+                <div class="form-row form-row-vitals">
+                    <div class="form-group">
+                        <label for="systolic" data-i18n="systolic_short">Sistólica</label>
+                        <input type="number" id="systolic" placeholder="120" required min="40" max="300" inputmode="numeric" aria-label="Sistólica (Alta)">
+                    </div>
+                    <div class="form-group">
+                        <label for="diastolic" data-i18n="diastolic_short">Diastólica</label>
+                        <input type="number" id="diastolic" placeholder="80" required min="20" max="200" inputmode="numeric" aria-label="Diastólica (Baja)">
+                    </div>
+                    <div class="form-group">
+                        <label for="pulse" data-i18n="pulse">Pulso</label>
+                        <input type="number" id="pulse" placeholder="72" min="20" max="250" inputmode="numeric" aria-label="Pulso (BPM), opcional">
+                    </div>
                 </div>
-            </details>
-            <div id="entryClassPreview" class="entry-class-preview hidden"></div>
-            <p id="entryError" class="account-error hidden" role="alert"></p>
-            <button type="submit" class="btn-submit" data-i18n="save_entry">Guardar Registro</button>
+                <div class="form-group">
+                    <label for="notes" data-i18n="notes_field">Notas (Opcional)</label>
+                    <textarea id="notes" rows="2" placeholder="Ej: Después de caminar"></textarea>
+                </div>
+                <details class="optional-fields" id="optionalFields">
+                    <summary data-i18n="optional_details">Detalles opcionales</summary>
+                    <div class="form-row form-row-pair" style="margin-top:0.75rem">
+                        <div class="form-group">
+                            <label for="arm">Brazo</label>
+                            <select id="arm" class="profile-dropdown">
+                                <option value="">Sin especificar</option>
+                                <option value="izquierdo">Izquierdo</option>
+                                <option value="derecho">Derecho</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="position">Posición</label>
+                            <select id="position" class="profile-dropdown">
+                                <option value="">Sin especificar</option>
+                                <option value="sentado">Sentado</option>
+                                <option value="acostado">Acostado</option>
+                                <option value="de_pie">De pie</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label for="medicationTaken">Medicación</label>
+                        <select id="medicationTaken" class="profile-dropdown">
+                            <option value="">Sin indicar</option>
+                            <option value="si">Tomé la medicación</option>
+                            <option value="no">No la tomé</option>
+                        </select>
+                    </div>
+                </details>
+                <div id="entryClassPreview" class="entry-class-preview hidden"></div>
+                <p id="entryError" class="account-error hidden" role="alert"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary close-modal" data-i18n="cancel">Cancelar</button>
+                <button type="submit" class="btn-submit" data-i18n="save_entry">Guardar</button>
+            </div>
         </form>
     </div>
 </div>
