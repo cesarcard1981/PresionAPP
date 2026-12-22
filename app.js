@@ -484,7 +484,7 @@ function chartScales(palette) {
             grid: { color: palette.grid }
         },
         x: {
-            ticks: { color: palette.text, font: { family: 'Outfit' }, maxRotation: 0, autoSkip: true },
+            ticks: { color: palette.text, font: { family: 'Outfit' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
             grid: { display: false }
         }
     };
@@ -499,7 +499,7 @@ function weeklyChartConfig(readings, print = false) {
     const filtered = lastNDaysReadings(readings, 7);
     const targetSys = Number(state.profile.targetSys) || 120;
     const targetDia = Number(state.profile.targetDia) || 80;
-    const labels = filtered.map((reading) => `${formatDate(readingDate(reading))} ${reading.time || ''}`.trim());
+    const labels = filtered.map((reading) => [formatDate(readingDate(reading)), reading.time || '']);
     return {
         type: 'line',
         data: {
@@ -637,19 +637,31 @@ function initChart(readings) {
     myChart = new Chart(ctx, config);
 }
 
-function fillCanvasWhite(canvas) {
-    const ctx = canvas.getContext('2d');
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.restore();
-}
+const printBackgroundPlugin = {
+    id: 'printBackground',
+    beforeDraw(chart) {
+        const { ctx, width, height } = chart;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+    }
+};
 
 function renderChartImage(canvas, config) {
     if (!canvas || !window.Chart) return null;
-    fillCanvasWhite(canvas);
-    const chart = new Chart(canvas.getContext('2d'), config);
-    const image = canvas.toDataURL('image/png');
+    const chart = new Chart(canvas.getContext('2d'), {
+        ...config,
+        plugins: [...(config.plugins || []), printBackgroundPlugin]
+    });
+    const flat = document.createElement('canvas');
+    flat.width = canvas.width;
+    flat.height = canvas.height;
+    const ctx = flat.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, flat.width, flat.height);
+    ctx.drawImage(canvas, 0, 0);
+    const image = flat.toDataURL('image/jpeg', 0.9);
     chart.destroy();
     return image;
 }
@@ -868,7 +880,7 @@ function addPdfChart(doc, title, image, note, y) {
         doc.text(note, 12, cursor + 4);
         return cursor + 14;
     }
-    doc.addImage(image, 'PNG', 12, cursor, pageWidth - 24, chartHeight);
+    doc.addImage(image, 'JPEG', 12, cursor, pageWidth - 24, chartHeight);
     return cursor + chartHeight + 10;
 }
 
@@ -1369,6 +1381,15 @@ function bindEvents() {
         event.preventDefault();
         deferredInstall = event;
         document.getElementById('installBtn')?.classList.remove('hidden');
+    });
+
+    const resizeCharts = () => {
+        if (myChart) myChart.resize();
+        Object.values(sparkInstances).forEach((chart) => chart?.resize());
+    };
+    window.addEventListener('resize', () => {
+        resizeCharts();
+        requestAnimationFrame(resizeCharts);
     });
 
     window.addEventListener('click', (event) => {

@@ -259,6 +259,28 @@ body {
     margin-bottom: 3rem;
 }
 
+.mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.mobile-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+}
+
+.mobile-brand strong {
+    font-size: 1.15rem;
+    letter-spacing: -0.04em;
+}
+
+.mobile-brand span {
+    color: var(--primary);
+}
+
 .search-bar {
     background: var(--white);
     padding: 0.75rem 1.5rem;
@@ -275,6 +297,8 @@ body {
     outline: none;
     width: 100%;
     font-size: 0.9rem;
+    background: transparent;
+    color: var(--text-main);
 }
 
 .actions {
@@ -341,7 +365,9 @@ body {
     width: 100%;
     padding: 0.6rem;
     border-radius: var(--radius-sm);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-main);
     font-size: 0.9rem;
     font-weight: 500;
     outline: none;
@@ -367,6 +393,11 @@ body {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
+    min-width: 0;
+}
+
+.dashboard-grid > * {
+    min-width: 0;
 }
 
 .stat-card {
@@ -461,6 +492,8 @@ body {
     border: 1px solid var(--border);
     animation: slideUp 0.8s ease backwards;
     animation-delay: 0.4s;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .card-header {
@@ -502,6 +535,9 @@ body {
 .canvas-wrapper {
     height: 350px;
     position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .chart-caption {
@@ -519,6 +555,7 @@ body {
 .history-table {
     width: 100%;
     border-collapse: collapse;
+    color: var(--text-main);
 }
 
 .history-table th {
@@ -1172,6 +1209,7 @@ html {
         margin-bottom: 1.25rem;
         padding: 0;
     }
+    .mobile-brand { display: flex; order: -2; width: 100%; }
     .search-bar { display: none; }
     .sync-chip { order: -1; }
     .actions {
@@ -1254,7 +1292,7 @@ html {
     .chart-container {
         padding: 1.25rem;
     }
-    .canvas-wrapper { height: 260px; }
+    .canvas-wrapper { height: 260px; width: 100%; max-width: 100%; }
     .chart-filters button {
         padding: 0.4rem 0.75rem;
         font-size: 0.8rem;
