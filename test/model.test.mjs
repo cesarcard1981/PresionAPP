@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    aggregateByDay,
+    applyReadingDateTime,
     classifyBP,
     createSafeStorage,
+    csvToReadings,
+    importCsvReadings,
     importReadings,
+    lastNDaysReadings,
     planProfile,
     planSync,
     readingFingerprint,
+    readingToRow,
+    sortReadings,
+    stampFromLocalDateTime,
     summarizeReadings,
     readingsToCsv
 } from '../lib/model.js';
@@ -150,4 +158,113 @@ test('el resumen separa mañana y noche y cuenta categorías', () => {
     const csv = readingsToCsv(summary.inRange, 'es');
     assert.match(csv, /sistolica/);
     assert.match(csv, /Óptima/);
+});
+
+test('editar fecha y hora recalcula measured_at y reordena el historial', () => {
+    const original = {
+        clientId: 'keep-me',
+        systolic: 128,
+        diastolic: 82,
+        pulse: 70,
+        measuredAt: '2026-12-10T15:00:00.000Z',
+        date: '2026-12-10',
+        time: '12:00',
+        notes: 'control',
+        dirty: false
+    };
+    const stamp = stampFromLocalDateTime('2026-12-08', '07:30');
+    assert.ok(stamp);
+    assert.equal(stamp.date, '2026-12-08');
+    assert.equal(stamp.time, '07:30');
+    const edited = applyReadingDateTime(original, '2026-12-08', '07:30');
+    assert.equal(edited.clientId, 'keep-me');
+    assert.equal(edited.measuredAt, stamp.measuredAt);
+    assert.equal(edited.date, '2026-12-08');
+    assert.equal(edited.time, '07:30');
+    assert.equal(edited.systolic, 128);
+
+    const later = {
+        clientId: 'later',
+        systolic: 120,
+        diastolic: 80,
+        measuredAt: '2026-12-09T12:00:00.000Z',
+        date: '2026-12-09',
+        time: '09:00'
+    };
+    const ordered = sortReadings([later, edited]);
+    assert.equal(ordered[0].clientId, 'keep-me');
+    assert.equal(ordered[1].clientId, 'later');
+
+    const row = readingToRow({ ...edited, dirty: true }, 'user-1');
+    assert.equal(row.client_id, 'keep-me');
+    assert.equal(row.measured_at, stamp.measuredAt);
+
+    const plan = planSync(
+        [{ ...edited, dirty: true, syncedAt: '2026-12-10T15:00:00.000Z' }],
+        [{
+            id: 'r1',
+            client_id: 'keep-me',
+            systolic: 128,
+            diastolic: 82,
+            pulse: 70,
+            measured_at: original.measuredAt,
+            updated_at: '2026-12-10T15:00:00.000Z'
+        }]
+    );
+    assert.equal(plan.upserts.length, 1);
+    assert.equal(plan.upserts[0].clientId, 'keep-me');
+    assert.equal(plan.upserts[0].measuredAt, stamp.measuredAt);
+    assert.equal(plan.readings.length, 1);
+});
+
+test('una fecha u hora inválida no produce sello', () => {
+    assert.equal(stampFromLocalDateTime('2026-13-01', '08:00'), null);
+    assert.equal(stampFromLocalDateTime('2026-12-01', '25:00'), null);
+    assert.equal(stampFromLocalDateTime('', '08:00'), null);
+    assert.equal(applyReadingDateTime({ clientId: 'x' }, 'nope', '08:00'), null);
+});
+
+test('el agregado diario resume promedios y rangos por fecha', () => {
+    const readings = [
+        { systolic: 120, diastolic: 80, date: '2026-12-01', time: '08:00', measuredAt: '2026-12-01T11:00:00.000Z' },
+        { systolic: 140, diastolic: 90, date: '2026-12-01', time: '21:00', measuredAt: '2026-12-02T00:00:00.000Z' },
+        { systolic: 118, diastolic: 76, date: '2026-12-02', time: '09:00', measuredAt: '2026-12-02T12:00:00.000Z' }
+    ];
+    const days = aggregateByDay(readings);
+    assert.equal(days.length, 2);
+    assert.equal(days[0].date, '2026-12-01');
+    assert.equal(days[0].count, 2);
+    assert.equal(days[0].avgSys, 130);
+    assert.equal(days[0].avgDia, 85);
+    assert.equal(days[0].minDia, 80);
+    assert.equal(days[0].maxSys, 140);
+    const recent = lastNDaysReadings(readings, 7, Date.parse('2026-12-03T00:00:00.000Z'));
+    assert.equal(recent.length, 3);
+});
+
+test('importar CSV no duplica por huella y acepta encabezados en español', () => {
+    const existing = [{
+        clientId: 'one',
+        systolic: 120,
+        diastolic: 80,
+        pulse: 70,
+        date: '2026-12-01',
+        time: '08:00',
+        arm: 'izquierdo',
+        position: 'sentado',
+        measuredAt: stampFromLocalDateTime('2026-12-01', '08:00').measuredAt
+    }];
+    const csv = [
+        'fecha,hora,sistolica,diastolica,pulso,estado,brazo,posicion,medicacion,notas',
+        '2026-12-01,08:00,120,80,70,Óptima,Izquierdo,Sentado,si,igual',
+        '2026-12-02,19:30,130,85,72,Normal-Alta,Derecho,De pie,no,"después, caminar"'
+    ].join('\n');
+    const parsed = csvToReadings(csv);
+    assert.equal(parsed.length, 2);
+    assert.equal(parsed[1].notes, 'después, caminar');
+    assert.equal(parsed[1].arm, 'derecho');
+    const result = importCsvReadings(existing, csv);
+    assert.equal(result.added, 1);
+    assert.equal(result.skipped, 1);
+    assert.equal(result.readings.length, 2);
 });

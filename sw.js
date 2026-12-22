@@ -2,7 +2,7 @@
    Todas las rutas son relativas para funcionar en GitHub Pages
    (por ejemplo https://cesarcard1981.github.io/PresionAPP/). */
 
-const CACHE = 'presionapp-v1';
+const CACHE = 'presionapp-v2';
 const ASSETS = [
     './',
     './index.html',
@@ -17,7 +17,9 @@ const ASSETS = [
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
     './icons/apple-touch-icon.png',
-    './icons/favicon-32.png'
+    './icons/favicon-32.png',
+    './icons/logo.svg',
+    './icons/logo-maskable.svg'
 ];
 
 self.addEventListener('install', (event) => {

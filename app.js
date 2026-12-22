@@ -3,11 +3,15 @@ import {
     BP_CATEGORIES,
     BP_DESCRIPTIONS,
     POS_LABELS,
+    aggregateByDay,
+    applyReadingDateTime,
     buildBackup,
     categoryLabel,
     classifyBP,
     defaultProfile,
+    importCsvReadings,
     importReadings,
+    lastNDaysReadings,
     mergeImportedProfile,
     newClientId,
     parseBackup,
@@ -16,6 +20,7 @@ import {
     safeStorage,
     sortReadings,
     stampFromDate,
+    stampFromLocalDateTime,
     summarizeReadings
 } from './lib/model.js';
 import { loadState, requestPersistentStorage, saveState } from './lib/storage.js';
@@ -25,7 +30,10 @@ const T = {
     es: {
         last_measurement: 'Última Medición', weekly_avg: 'Promedio Semanal',
         readings_count: 'Basado en lecturas', heart_rate: 'Ritmo Cardíaco',
-        weekly_trend: 'Tendencia Semanal', filter_7: '7 Días', filter_30: '30 Días',
+        weekly_trend: 'Tendencia Semanal', monthly_trend: 'Tendencia Mensual',
+        weekly_caption: 'Líneas y puntos por toma, con las líneas objetivo del perfil.',
+        monthly_caption: 'Barras de rango diario sistólica–diastólica y tendencia media del mes.',
+        filter_7: '7 Días', filter_30: '30 Días',
         recent_history: 'Mediciones Recientes', view_all: 'Ver todo',
         date: 'Fecha', time: 'Hora', pressure: 'Presión (S/D)', pulse: 'Pulso',
         notes: 'Notas', settings: 'Ajustes', dark_mode: 'Modo Oscuro',
@@ -41,6 +49,14 @@ const T = {
         profile_picture: 'Foto de perfil', profile_picture_desc: 'Personalizá tu avatar o subí una foto. Queda en este dispositivo.',
         upload_photo: 'Subir Foto', saving: 'Guardando...',
         export_pdf: 'Exportar PDF', new_entry: 'Nueva Medición',
+        import_readings: 'Importar mediciones', export_readings: 'Exportar mediciones',
+        import_help: 'Elegí el formato. Si una medición ya existe, no se duplica.',
+        import_json_help: 'Backup completo de PresionApp, con perfil y mediciones.',
+        import_csv_help: 'Planilla con fecha, hora, sistólica, diastólica, pulso y notas.',
+        export_help: 'Elegí el formato. El PDF incluye el rango de fechas y los gráficos semanal y mensual.',
+        export_pdf_help: 'Informe para el médico, con tabla y gráficos.',
+        export_csv_help: 'Planilla para abrir en Excel o Google Sheets.',
+        export_json_help: 'Backup completo para restaurar en PresionApp.',
         optional_details: 'Detalles opcionales',
         reminder_local_note: 'Las alertas locales funcionan mientras la app esté abierta. Si cerrás la pestaña o la app, el navegador no puede mostrarlas.',
         confirm_delete: '¿Borrar esta medición?',
@@ -56,7 +72,10 @@ const T = {
     en: {
         last_measurement: 'Last measurement', weekly_avg: 'Weekly average',
         readings_count: 'Based on readings', heart_rate: 'Heart rate',
-        weekly_trend: 'Weekly trend', filter_7: '7 days', filter_30: '30 days',
+        weekly_trend: 'Weekly trend', monthly_trend: 'Monthly trend',
+        weekly_caption: 'Smooth lines and a point per reading, with the profile target lines.',
+        monthly_caption: 'Daily systolic–diastolic range bars and the monthly average trend.',
+        filter_7: '7 days', filter_30: '30 days',
         recent_history: 'Recent readings', view_all: 'View all',
         date: 'Date', time: 'Time', pressure: 'Pressure (S/D)', pulse: 'Pulse',
         notes: 'Notes', settings: 'Settings', dark_mode: 'Dark mode',
@@ -72,6 +91,14 @@ const T = {
         profile_picture: 'Profile photo', profile_picture_desc: 'Customize your avatar or upload a photo. It stays on this device.',
         upload_photo: 'Upload photo', saving: 'Saving...',
         export_pdf: 'Export PDF', new_entry: 'New measurement',
+        import_readings: 'Import readings', export_readings: 'Export readings',
+        import_help: 'Choose a format. Existing readings are not duplicated.',
+        import_json_help: 'Full PresionApp backup, including profile and readings.',
+        import_csv_help: 'Spreadsheet with date, time, systolic, diastolic, pulse and notes.',
+        export_help: 'Choose a format. The PDF includes the date range plus weekly and monthly charts.',
+        export_pdf_help: 'Doctor report with the readings table and charts.',
+        export_csv_help: 'Spreadsheet for Excel or Google Sheets.',
+        export_json_help: 'Full backup to restore in PresionApp.',
         optional_details: 'Optional details',
         reminder_local_note: 'Local alerts work while the app stays open. If you close the tab or the app, the browser cannot show them.',
         confirm_delete: 'Delete this measurement?',
@@ -108,7 +135,8 @@ const entryForm = document.getElementById('entryForm');
 const settingsModal = document.getElementById('settingsModal');
 const reminderModal = document.getElementById('reminderModal');
 const accountModal = document.getElementById('accountModal');
-const pdfModal = document.getElementById('pdfModal');
+const importModal = document.getElementById('importModal');
+const exportModal = document.getElementById('exportModal');
 const onboardModal = document.getElementById('onboardingModal');
 const langSelect = document.getElementById('languageSelect');
 const themeToggle = document.getElementById('themeToggle');
@@ -271,6 +299,7 @@ function applyTranslations() {
         if (texts[key]) el.textContent = texts[key];
     });
     if (langSelect) langSelect.value = currentLang;
+    updateChartChrome();
     renderSyncStatus();
 }
 
@@ -435,32 +464,206 @@ function render() {
     icons();
 }
 
+function chartPalette(print) {
+    const isDark = !print && currentTheme === 'dark';
+    return {
+        text: print ? '#334155' : (isDark ? '#94a3b8' : '#64748b'),
+        grid: print ? 'rgba(15,23,42,0.08)' : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'),
+        sys: '#0f766e',
+        dia: '#e11d48',
+        bar: print ? 'rgba(14,116,144,0.78)' : (isDark ? 'rgba(45,212,191,0.55)' : 'rgba(14,116,144,0.72)'),
+        trend: '#d97706',
+        target: print ? '#64748b' : (isDark ? '#cbd5e1' : '#64748b')
+    };
+}
+
+function chartScales(palette) {
+    return {
+        y: {
+            ticks: { color: palette.text, font: { family: 'Outfit' } },
+            grid: { color: palette.grid }
+        },
+        x: {
+            ticks: { color: palette.text, font: { family: 'Outfit' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+            grid: { display: false }
+        }
+    };
+}
+
+function chartLegend(palette) {
+    return { labels: { color: palette.text, font: { family: 'Outfit', weight: '600' }, boxWidth: 12 } };
+}
+
+function weeklyChartConfig(readings, print = false) {
+    const palette = chartPalette(print);
+    const filtered = lastNDaysReadings(readings, 7);
+    const targetSys = Number(state.profile.targetSys) || 120;
+    const targetDia = Number(state.profile.targetDia) || 80;
+    const labels = filtered.map((reading) => [formatDate(readingDate(reading)), reading.time || '']);
+    return {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: currentLang === 'en' ? 'Systolic' : 'Sistólica',
+                    data: filtered.map((reading) => reading.systolic),
+                    borderColor: palette.sys,
+                    backgroundColor: 'rgba(15,118,110,0.12)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: false
+                },
+                {
+                    label: currentLang === 'en' ? 'Diastolic' : 'Diastólica',
+                    data: filtered.map((reading) => reading.diastolic),
+                    borderColor: palette.dia,
+                    backgroundColor: 'rgba(225,29,72,0.10)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: false
+                },
+                {
+                    label: currentLang === 'en' ? 'Target systolic' : 'Objetivo sistólica',
+                    data: filtered.map(() => targetSys),
+                    borderColor: palette.sys,
+                    borderDash: [6, 5],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0
+                },
+                {
+                    label: currentLang === 'en' ? 'Target diastolic' : 'Objetivo diastólica',
+                    data: filtered.map(() => targetDia),
+                    borderColor: palette.dia,
+                    borderDash: [6, 5],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0
+                }
+            ]
+        },
+        options: {
+            responsive: !print,
+            maintainAspectRatio: false,
+            animation: print ? false : undefined,
+            scales: chartScales(palette),
+            plugins: { legend: chartLegend(palette) }
+        },
+        meta: { count: filtered.length, days: 7 }
+    };
+}
+
+function monthlyChartConfig(readings, print = false) {
+    const palette = chartPalette(print);
+    const filtered = lastNDaysReadings(readings, 30);
+    const days = aggregateByDay(filtered);
+    const targetSys = Number(state.profile.targetSys) || 120;
+    return {
+        type: 'bar',
+        data: {
+            labels: days.map((day) => formatDate(day.date)),
+            datasets: [
+                {
+                    type: 'bar',
+                    label: currentLang === 'en' ? 'Daily range (D–S)' : 'Rango diario (D–S)',
+                    data: days.map((day) => [day.avgDia, day.avgSys]),
+                    backgroundColor: palette.bar,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    maxBarThickness: 28
+                },
+                {
+                    type: 'line',
+                    label: currentLang === 'en' ? 'Systolic trend' : 'Tendencia sistólica',
+                    data: days.map((day) => day.avgSys),
+                    borderColor: palette.trend,
+                    backgroundColor: palette.trend,
+                    borderWidth: 2,
+                    tension: 0.25,
+                    pointRadius: 3,
+                    fill: false
+                },
+                {
+                    type: 'line',
+                    label: currentLang === 'en' ? 'Target systolic' : 'Objetivo sistólica',
+                    data: days.map(() => targetSys),
+                    borderColor: palette.target,
+                    borderDash: [5, 4],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0
+                }
+            ]
+        },
+        options: {
+            responsive: !print,
+            maintainAspectRatio: false,
+            animation: print ? false : undefined,
+            scales: chartScales(palette),
+            plugins: { legend: chartLegend(palette) }
+        },
+        meta: { count: filtered.length, days: days.length }
+    };
+}
+
+function updateChartChrome() {
+    const title = document.getElementById('chartTitle');
+    const caption = document.getElementById('chartCaption');
+    const weekly = chartDays !== 30;
+    if (title) {
+        title.setAttribute('data-i18n', weekly ? 'weekly_trend' : 'monthly_trend');
+        title.textContent = t(weekly ? 'weekly_trend' : 'monthly_trend');
+    }
+    if (caption) {
+        caption.setAttribute('data-i18n', weekly ? 'weekly_caption' : 'monthly_caption');
+        caption.textContent = t(weekly ? 'weekly_caption' : 'monthly_caption');
+    }
+}
+
 function initChart(readings) {
     const ctx = document.getElementById('pressureChart')?.getContext('2d');
     if (!ctx || !window.Chart) return;
     if (myChart) myChart.destroy();
-    const isDark = currentTheme === 'dark';
-    const textColor = isDark ? '#94a3b8' : '#64748b';
-    const cutoff = Date.now() - chartDays * 86400000;
-    const filtered = readings.filter((d) => Date.parse(d.measuredAt) >= cutoff);
-    myChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: filtered.map((d) => formatDate(readingDate(d))),
-            datasets: [
-                { label: currentLang === 'en' ? 'Systolic' : 'Sistólica', data: filtered.map((d) => d.systolic), borderColor: '#6366f1', borderWidth: 3, tension: 0.4, pointRadius: 4, fill: true, backgroundColor: 'rgba(99,102,241,0.1)' },
-                { label: currentLang === 'en' ? 'Diastolic' : 'Diastólica', data: filtered.map((d) => d.diastolic), borderColor: '#f43f5e', borderWidth: 3, tension: 0.4, pointRadius: 4, fill: true, backgroundColor: 'rgba(244,63,94,0.1)' }
-            ]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: {
-                y: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' } },
-                x: { ticks: { color: textColor, font: { family: 'Outfit' } }, grid: { display: false } }
-            },
-            plugins: { legend: { labels: { color: textColor, font: { family: 'Outfit', weight: '600' } } } }
-        }
+    updateChartChrome();
+    const config = chartDays === 30 ? monthlyChartConfig(readings) : weeklyChartConfig(readings);
+    myChart = new Chart(ctx, config);
+}
+
+const printBackgroundPlugin = {
+    id: 'printBackground',
+    beforeDraw(chart) {
+        const { ctx, width, height } = chart;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+    }
+};
+
+function renderChartImage(canvas, config) {
+    if (!canvas || !window.Chart) return null;
+    const chart = new Chart(canvas.getContext('2d'), {
+        ...config,
+        plugins: [...(config.plugins || []), printBackgroundPlugin]
     });
+    const flat = document.createElement('canvas');
+    flat.width = canvas.width;
+    flat.height = canvas.height;
+    const ctx = flat.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, flat.width, flat.height);
+    ctx.drawImage(canvas, 0, 0);
+    const image = flat.toDataURL('image/jpeg', 0.9);
+    chart.destroy();
+    return image;
 }
 
 function openModal(modal) {
@@ -469,14 +672,23 @@ function openModal(modal) {
 }
 
 function closeModals() {
-    [entryModal, settingsModal, reminderModal, accountModal, pdfModal].forEach((modal) => {
+    [entryModal, settingsModal, reminderModal, accountModal, importModal, exportModal].forEach((modal) => {
         if (modal) modal.style.display = 'none';
     });
+}
+
+function fillEntryDateTime(date, time) {
+    const stamp = date && time ? { date, time } : stampFromDate(new Date());
+    const dateEl = document.getElementById('entryDate');
+    const timeEl = document.getElementById('entryTime');
+    if (dateEl) dateEl.value = stamp.date;
+    if (timeEl) timeEl.value = stamp.time;
 }
 
 function resetEntryForm() {
     editingId = null;
     entryForm?.reset();
+    fillEntryDateTime();
     document.getElementById('entryClassPreview')?.classList.add('hidden');
     document.getElementById('entryError')?.classList.add('hidden');
     const details = document.getElementById('optionalFields');
@@ -494,6 +706,7 @@ function openEdit(id) {
     const entry = state.readings.find((r) => r.clientId === id && !r.deleted);
     if (!entry) return;
     editingId = id;
+    fillEntryDateTime(readingDate(entry), entry.time || stampFromDate(entry.measuredAt).time);
     document.getElementById('systolic').value = entry.systolic;
     document.getElementById('diastolic').value = entry.diastolic;
     document.getElementById('pulse').value = entry.pulse || '';
@@ -549,6 +762,13 @@ function exportJson() {
     toast(currentLang === 'en' ? 'Backup downloaded' : 'Backup descargado');
 }
 
+function importResultToast(imported) {
+    const msg = currentLang === 'en'
+        ? `Imported ${imported.added}. Skipped ${imported.skipped} duplicates.`
+        : `Importadas ${imported.added}. Se omitieron ${imported.skipped} duplicadas.`;
+    toast(msg);
+}
+
 async function importJsonFile(file) {
     try {
         const text = await file.text();
@@ -556,12 +776,22 @@ async function importJsonFile(file) {
         const imported = importReadings(state.readings, data.readings);
         const merged = mergeImportedProfile(state.profile, data.profile);
         await commit(imported.readings, merged.profile);
-        const msg = currentLang === 'en'
-            ? `Imported ${imported.added}. Skipped ${imported.skipped} duplicates.`
-            : `Importadas ${imported.added}. Se omitieron ${imported.skipped} duplicadas.`;
-        toast(msg);
+        importResultToast(imported);
+        if (importModal) importModal.style.display = 'none';
     } catch {
         alert(currentLang === 'en' ? 'That file is not a valid PresionApp backup.' : 'Ese archivo no es un backup válido de PresionApp.');
+    }
+}
+
+async function importCsvFile(file) {
+    try {
+        const text = await file.text();
+        const imported = importCsvReadings(state.readings, text);
+        await commit(imported.readings, state.profile);
+        importResultToast(imported);
+        if (importModal) importModal.style.display = 'none';
+    } catch {
+        alert(currentLang === 'en' ? 'That file is not a valid CSV of readings.' : 'Ese archivo no es un CSV válido de mediciones.');
     }
 }
 
@@ -627,14 +857,42 @@ function renderPdfSummary() {
         <p><strong>${currentLang === 'en' ? 'By category' : 'Por categoría'}:</strong> ${escapeHtml(counts)}</p>`;
 }
 
-function generatePdf() {
+function ensurePdfSpace(doc, y, needed) {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    if (y + needed > pageHeight - 12) {
+        doc.addPage();
+        return 16;
+    }
+    return y;
+}
+
+function addPdfChart(doc, title, image, note, y) {
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const chartHeight = 78;
+    let cursor = ensurePdfSpace(doc, y, note ? 18 : chartHeight + 16);
+    doc.setFontSize(12);
+    doc.setTextColor(15, 23, 42);
+    doc.text(title, 12, cursor);
+    cursor += 6;
+    if (note) {
+        doc.setFontSize(10);
+        doc.setTextColor(71, 85, 105);
+        doc.text(note, 12, cursor + 4);
+        return cursor + 14;
+    }
+    doc.addImage(image, 'JPEG', 12, cursor, pageWidth - 24, chartHeight);
+    return cursor + chartHeight + 10;
+}
+
+async function generatePdf() {
     if (!window.jspdf?.jsPDF) {
         alert(currentLang === 'en' ? 'The PDF library did not load.' : 'No se pudo cargar la librería de PDF.');
         return;
     }
     const from = document.getElementById('pdfFrom')?.value || '';
     const to = document.getElementById('pdfTo')?.value || '';
-    const summary = summarizeReadings(activeReadings(), from, to);
+    const readings = activeReadings();
+    const summary = summarizeReadings(readings, from, to);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     const name = state.profile.displayName || (currentLang === 'en' ? 'Patient' : 'Paciente');
@@ -670,11 +928,35 @@ function generatePdf() {
             styles: { fontSize: 8 }
         });
     }
-    const finalY = doc.lastAutoTable?.finalY || 50;
+    let cursor = (doc.lastAutoTable?.finalY || 50) + 12;
+    const weekly = weeklyChartConfig(readings, true);
+    const monthly = monthlyChartConfig(readings, true);
+    const weeklyCanvas = document.getElementById('pdfWeeklyChart');
+    const monthlyCanvas = document.getElementById('pdfMonthlyChart');
+    const weeklyNote = weekly.meta.count
+        ? ''
+        : (currentLang === 'en' ? 'Not enough readings in the last 7 days to draw the weekly chart.' : 'No hay suficientes tomas en los últimos 7 días para el gráfico semanal.');
+    const monthlyNote = monthly.meta.count
+        ? ''
+        : (currentLang === 'en' ? 'Not enough readings in the last 30 days to draw the monthly chart.' : 'No hay suficientes tomas en los últimos 30 días para el gráfico mensual.');
+    const weeklyImage = weeklyNote ? null : renderChartImage(weeklyCanvas, weekly);
+    const monthlyImage = monthlyNote ? null : renderChartImage(monthlyCanvas, monthly);
+    cursor = addPdfChart(doc, currentLang === 'en' ? 'Weekly chart (last 7 days)' : 'Gráfico semanal (últimos 7 días)', weeklyImage, weeklyNote, cursor);
+    cursor = addPdfChart(doc, currentLang === 'en' ? 'Monthly chart (last 30 days)' : 'Gráfico mensual (últimos 30 días)', monthlyImage, monthlyNote, cursor);
+    cursor = ensurePdfSpace(doc, cursor, 10);
     doc.setFontSize(8);
-    doc.text('Informe generado por el paciente. No reemplaza una evaluación médica.', 12, Math.min(finalY + 8, 200));
+    doc.setTextColor(71, 85, 105);
+    doc.text('Informe generado por el paciente. No reemplaza una evaluación médica.', 12, cursor);
     doc.save('Informe_PresionApp.pdf');
     toast(currentLang === 'en' ? 'PDF downloaded' : 'PDF descargado');
+}
+
+function openExportModal() {
+    document.getElementById('exportPdfPanel')?.classList.add('hidden');
+    document.querySelectorAll('#exportModal .format-card').forEach((card) => card.classList.remove('active'));
+    const shareBtn = document.getElementById('shareCsvBtn');
+    if (shareBtn) shareBtn.classList.toggle('hidden', !(navigator.share || navigator.canShare));
+    openModal(exportModal);
 }
 
 function scheduleReminder(timeStr, idx) {
@@ -887,6 +1169,7 @@ function bindEvents() {
             document.querySelectorAll('.chart-filters button').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             chartDays = parseInt(btn.dataset.days, 10) || 7;
+            updateChartChrome();
             render();
         });
     });
@@ -938,6 +1221,17 @@ function bindEvents() {
             }
             return;
         }
+        const stamp = stampFromLocalDateTime(
+            document.getElementById('entryDate')?.value,
+            document.getElementById('entryTime')?.value
+        );
+        if (!stamp) {
+            if (errorBox) {
+                errorBox.textContent = currentLang === 'en' ? 'Enter a valid date and time.' : 'Ingresá una fecha y una hora válidas.';
+                errorBox.classList.remove('hidden');
+            }
+            return;
+        }
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t('saving'); }
         const safety = setTimeout(() => { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t('save_entry'); } }, 8000);
         try {
@@ -955,9 +1249,12 @@ function bindEvents() {
             };
             let next;
             if (editingId) {
-                next = state.readings.map((reading) => reading.clientId === editingId ? { ...reading, ...fields, deleted: false } : reading);
+                next = state.readings.map((reading) => {
+                    if (reading.clientId !== editingId) return reading;
+                    const dated = applyReadingDateTime({ ...reading, ...fields, deleted: false }, stamp.date, stamp.time);
+                    return dated || { ...reading, ...fields, ...stamp, deleted: false };
+                });
             } else {
-                const stamp = stampFromDate(new Date());
                 next = [...state.readings, {
                     clientId: newClientId(),
                     ...stamp,
@@ -982,26 +1279,39 @@ function bindEvents() {
         }
     });
 
-    document.getElementById('exportJsonBtn')?.addEventListener('click', exportJson);
-    document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importJsonInput')?.click());
+    document.getElementById('importBtn')?.addEventListener('click', () => openModal(importModal));
+    document.getElementById('exportBtn')?.addEventListener('click', openExportModal);
+    document.getElementById('importJsonChoice')?.addEventListener('click', () => document.getElementById('importJsonInput')?.click());
+    document.getElementById('importCsvChoice')?.addEventListener('click', () => document.getElementById('importCsvInput')?.click());
     document.getElementById('importJsonInput')?.addEventListener('change', (event) => {
         const file = event.target.files?.[0];
         if (file) importJsonFile(file);
         event.target.value = '';
     });
-    document.getElementById('exportCsvBtn')?.addEventListener('click', () => exportCsv());
+    document.getElementById('importCsvInput')?.addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        if (file) importCsvFile(file);
+        event.target.value = '';
+    });
+    document.getElementById('exportJsonChoice')?.addEventListener('click', () => {
+        exportJson();
+        if (exportModal) exportModal.style.display = 'none';
+    });
+    document.getElementById('exportCsvChoice')?.addEventListener('click', () => {
+        exportCsv();
+        const shareBtn = document.getElementById('shareCsvBtn');
+        if (shareBtn && (navigator.share || navigator.canShare)) shareBtn.classList.remove('hidden');
+    });
     document.getElementById('shareCsvBtn')?.addEventListener('click', () => { shareCsv(); });
-
-    document.getElementById('exportPdfBtn')?.addEventListener('click', () => {
+    document.getElementById('exportPdfChoice')?.addEventListener('click', () => {
+        document.querySelectorAll('#exportModal .format-card').forEach((card) => card.classList.remove('active'));
+        document.getElementById('exportPdfChoice')?.classList.add('active');
+        document.getElementById('exportPdfPanel')?.classList.remove('hidden');
         fillPdfDates();
-        openModal(pdfModal);
     });
     document.getElementById('pdfFrom')?.addEventListener('change', renderPdfSummary);
     document.getElementById('pdfTo')?.addEventListener('change', renderPdfSummary);
-    document.getElementById('generatePdfBtn')?.addEventListener('click', generatePdf);
-    document.getElementById('pdfCsvBtn')?.addEventListener('click', () => {
-        exportCsv(document.getElementById('pdfFrom')?.value || '', document.getElementById('pdfTo')?.value || '');
-    });
+    document.getElementById('generatePdfBtn')?.addEventListener('click', () => { generatePdf(); });
 
     document.getElementById('cloudBtn')?.addEventListener('click', openAccount);
     document.getElementById('mobileAccountBtn')?.addEventListener('click', (event) => { event.preventDefault(); openAccount(); });
@@ -1073,8 +1383,17 @@ function bindEvents() {
         document.getElementById('installBtn')?.classList.remove('hidden');
     });
 
+    const resizeCharts = () => {
+        if (myChart) myChart.resize();
+        Object.values(sparkInstances).forEach((chart) => chart?.resize());
+    };
+    window.addEventListener('resize', () => {
+        resizeCharts();
+        requestAnimationFrame(resizeCharts);
+    });
+
     window.addEventListener('click', (event) => {
-        if (event.target.closest('.close-modal') || [entryModal, settingsModal, reminderModal, accountModal, pdfModal].includes(event.target)) {
+        if (event.target.closest('.close-modal') || [entryModal, settingsModal, reminderModal, accountModal, importModal, exportModal].includes(event.target)) {
             closeModals();
         }
     });

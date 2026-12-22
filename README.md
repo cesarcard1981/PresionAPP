@@ -9,9 +9,11 @@ La aplicación abre directo en el registro. No hace falta iniciar sesión para c
 - Guarda mediciones y perfil en IndexedDB. Si IndexedDB no está disponible, usa `localStorage` como respaldo. Al iniciar pide `navigator.storage.persist()` cuando el navegador lo permite.
 - Todo acceso a `localStorage` pasa por `safeStorage`, con `try/catch`.
 - El aviso de carga tiene un corte de seguridad: desaparece aunque falle la lectura local o la red.
-- Exporta e importa un backup JSON. Al importar, no duplica una medición que ya existe (mismo `clientId` o misma fecha, hora, presión y pulso).
-- Exporta CSV y, si el navegador lo permite, comparte el archivo con la Web Share API.
-- Genera un PDF para el médico con selector de fechas, promedios de mañana (05:00–11:59) y noche (18:00–23:59), y la cantidad de tomas por categoría.
+- Cada medición se puede editar, incluida la fecha y la hora. Al guardar se recalcula `measuredAt` y el historial, los gráficos y la sincronización usan ese nuevo instante, sin cambiar el `clientId`.
+- **Importar mediciones** abre un menú para JSON o CSV. Al importar, no duplica una medición que ya existe (mismo `clientId` o misma fecha, hora, presión y pulso).
+- **Exportar mediciones** abre un menú para PDF, CSV o JSON. Si el navegador lo permite, también se puede compartir el CSV.
+- El gráfico de 7 días muestra líneas suaves y un punto por toma, con las líneas objetivo del perfil. El de 30 días usa barras de rango diario y una línea de tendencia.
+- Genera un PDF para el médico con selector de fechas, promedios de mañana (05:00–11:59) y noche (18:00–23:59), la cantidad de tomas por categoría y, debajo de la tabla, los gráficos semanal y mensual.
 - Cada toma puede incluir brazo, posición y si se tomó la medicación. Esos campos están en un bloque opcional del formulario.
 - Es una PWA instalable: `manifest.webmanifest`, íconos y `sw.js` con rutas relativas, pensadas para GitHub Pages.
 

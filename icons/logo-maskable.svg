@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PresionApp">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(56 56) scale(0.78)">
+    <path fill="#f8fafc" d="M256 404c-10-9-128-86-128-176 0-54 40-92 86-92 28 0 52 14 62 36 10-22 34-36 62-36 46 0 86 38 86 92 0 90-118 167-128 176-6 5-14 5-20 0z"/>
+    <path fill="none" stroke="#e11d48" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M92 268h86l28-62 42 124 30-78 20 16h122"/>
+  </g>
+</svg>
