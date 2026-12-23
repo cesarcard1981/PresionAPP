@@ -2,10 +2,11 @@
    Todas las rutas son relativas para funcionar en GitHub Pages
    (por ejemplo https://cesarcard1981.github.io/PresionAPP/). */
 
-const CACHE = 'presionapp-v3';
+const CACHE = 'presionapp-v4';
 const ASSETS = [
     './',
     './index.html',
+    './privacy.html',
     './style.css',
     './app.js',
     './lib/config.js',
@@ -53,15 +54,28 @@ async function networkFirst(request) {
         const response = await fetch(request);
         const url = new URL(request.url);
         if (response.ok && !url.searchParams.has('code')) {
-            const key = request.mode === 'navigate' ? './index.html' : request;
-            cache.put(key, response.clone());
+            cache.put(request, response.clone());
+            if (request.mode === 'navigate') {
+                const path = url.pathname;
+                if (path.endsWith('/privacy.html')) {
+                    cache.put('./privacy.html', response.clone());
+                } else if (path.endsWith('/') || path.endsWith('/index.html')) {
+                    cache.put('./index.html', response.clone());
+                    cache.put('./', response.clone());
+                }
+            }
         }
         return response;
     } catch {
         const cached = await cache.match(request);
         if (cached) return cached;
         if (request.mode === 'navigate') {
-            const fallback = await cache.match('./index.html');
+            const path = new URL(request.url).pathname;
+            if (path.endsWith('/privacy.html')) {
+                const privacy = await cache.match('./privacy.html');
+                if (privacy) return privacy;
+            }
+            const fallback = await cache.match('./index.html') || await cache.match('./');
             if (fallback) return fallback;
         }
         return new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

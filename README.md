@@ -72,6 +72,8 @@ Después abrí `http://localhost:4173/`.
 
 En producción se publica con GitHub Pages desde este repositorio.
 
+La política de privacidad está en [`privacy.html`](./privacy.html). En GitHub Pages queda en `https://cesarcard1981.github.io/PresionAPP/privacy.html`.
+
 ## Versiones fijadas
 
 No se usa `@latest`.

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Política de Privacidad | PresionApp</title>
+    <meta name="description" content="Cómo PresionApp guarda, sincroniza y protege tus mediciones de presión arterial.">
+    <meta name="theme-color" content="#0f766e">
+    <link rel="icon" type="image/svg+xml" href="./icons/logo.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        try {
+            var savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            }
+        } catch (e) {}
+    </script>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: rgba(15, 23, 42, 0.08);
+            --accent: #0f766e;
+            --accent-soft: rgba(15, 118, 110, 0.12);
+            --shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.35);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0b0f1a;
+                --card: #1e293b;
+                --text: #f8fafc;
+                --muted: #94a3b8;
+                --border: rgba(255, 255, 255, 0.08);
+                --accent: #2dd4bf;
+                --accent-soft: rgba(45, 212, 191, 0.14);
+                --shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.55);
+            }
+        }
+        [data-theme="dark"] {
+            --bg: #0b0f1a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #2dd4bf;
+            --accent-soft: rgba(45, 212, 191, 0.14);
+            --shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.55);
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; max-width: 100%; overflow-x: clip; }
+        body {
+            font-family: Outfit, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .wrap {
+            width: min(760px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 1.25rem 0 3rem;
+        }
+        header.appbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+            color: inherit;
+            min-width: 0;
+        }
+        .brand img {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+            flex-shrink: 0;
+        }
+        .brand strong { font-size: 1.15rem; letter-spacing: -0.04em; }
+        .brand span { color: #6366f1; }
+        .back {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .back:hover { text-decoration: underline; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            box-shadow: var(--shadow);
+            padding: 1.35rem 1.2rem 1.5rem;
+        }
+        h1 {
+            font-size: clamp(1.45rem, 4vw, 1.9rem);
+            letter-spacing: -0.03em;
+            margin: 0 0 0.35rem;
+        }
+        .updated { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.15rem;
+        }
+        .toolbar button {
+            border: 1px solid var(--border);
+            background: var(--accent-soft);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 0.4rem 0.85rem;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        h2 {
+            font-size: 1.08rem;
+            margin: 1.35rem 0 0.45rem;
+        }
+        p, li { color: var(--text); }
+        p { margin: 0.4rem 0; }
+        ul { margin: 0.35rem 0 0.4rem; padding-left: 1.2rem; }
+        li { margin: 0.25rem 0; }
+        .muted { color: var(--muted); }
+        .note {
+            background: var(--accent-soft);
+            border-radius: 0.9rem;
+            padding: 0.85rem 1rem;
+            margin: 1rem 0 0.4rem;
+        }
+        a { color: var(--accent); }
+        .hidden { display: none; }
+        footer {
+            margin-top: 1.1rem;
+            color: var(--muted);
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        @media (max-width: 520px) {
+            .wrap { width: min(760px, calc(100% - 1.25rem)); }
+            .card { padding: 1.15rem 1rem 1.3rem; }
+            header.appbar { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="appbar">
+            <a class="brand" href="./">
+                <img src="./icons/logo.svg" alt="">
+                <strong>Presion<span>App</span></strong>
+            </a>
+            <a class="back" href="./">← Volver a la app</a>
+        </header>
+
+        <article class="card">
+            <div class="toolbar">
+                <button type="button" id="langEs" aria-pressed="true">Español</button>
+                <button type="button" id="langEn" aria-pressed="false">English summary</button>
+            </div>
+
+            <div id="contentEs">
+                <h1>Política de Privacidad</h1>
+                <p class="updated">Última actualización: 23 de diciembre de 2026</p>
+                <p>PresionApp es una aplicación para registrar la presión arterial. Esta política explica qué datos se guardan, dónde quedan y cómo podés controlarlos. Está pensada para el uso de la app, para Google Play y para el inicio de sesión opcional con Google.</p>
+
+                <h2>Qué datos se guardan</h2>
+                <p>Si usás PresionApp, se pueden guardar estos datos:</p>
+                <ul>
+                    <li><strong>Mediciones:</strong> sistólica, diastólica, pulso, fecha y hora, notas, y datos opcionales de cada toma (brazo, posición y si tomaste la medicación).</li>
+                    <li><strong>Perfil opcional:</strong> nombre visible, edad, si tomás medicación, valores objetivo de presión, idioma, tema claro u oscuro y horarios de recordatorio.</li>
+                    <li><strong>Foto o avatar:</strong> si elegís una imagen de perfil, queda solo en este dispositivo.</li>
+                    <li><strong>Cuenta opcional:</strong> si iniciás sesión, se usa el correo de tu cuenta de Google o el correo con el que pediste el enlace mágico, para identificarte.</li>
+                </ul>
+                <p>PresionApp no pide acceso a contactos, ubicación, micrófono ni cámara, salvo que vos elijas una foto de perfil desde el selector de archivos del sistema.</p>
+
+                <h2>Almacenamiento local-first</h2>
+                <p>La app funciona sin cuenta. En ese caso, las mediciones y el perfil se guardan únicamente en tu dispositivo, en IndexedDB o, si no está disponible, en el almacenamiento local del navegador. La foto de perfil también se guarda solo en el dispositivo y no se envía a la nube.</p>
+                <p>Podés anotar, editar, consultar, importar y exportar mediciones sin crear una cuenta.</p>
+
+                <h2>Sincronización opcional en la nube</h2>
+                <p>El respaldo en la nube es opcional. Solo ocurre si elegís iniciar sesión con Google o con un enlace mágico por correo. En ese caso, tus mediciones y los datos de perfil se sincronizan con tu cuenta privada en Supabase.</p>
+                <p>Cada cuenta está protegida con Row Level Security (RLS): las reglas de la base de datos permiten que cada usuario autenticado lea y escriba únicamente sus propias filas. Nadie más puede ver tus mediciones a través de la app.</p>
+                <p>Cerrar sesión no borra las mediciones que ya están en este dispositivo.</p>
+
+                <h2>Inicio de sesión con Google</h2>
+                <p>Si tocás <strong>Entrar con Google</strong>, Google comparte con PresionApp los datos básicos de autenticación necesarios para abrir tu sesión, como tu dirección de correo. Esos datos se usan solo para identificarte y asociar el respaldo a tu cuenta. No se usan para publicidad.</p>
+
+                <h2>Para qué se usan los datos</h2>
+                <ul>
+                    <li>Mostrar tu historial, gráficos, clasificación orientativa e informe para el médico.</li>
+                    <li>Recordar tu perfil, idioma, tema y recordatorios.</li>
+                    <li>Sincronizar el respaldo si iniciaste sesión.</li>
+                </ul>
+                <p>Los datos de salud no se usan para perfilar anuncios ni para tomar decisiones automatizadas ajenas al registro personal.</p>
+
+                <h2>No venta ni publicidad</h2>
+                <p>PresionApp no vende ni alquila tus datos de salud. No los comparte con terceros para marketing. No hay anuncios ni rastreadores publicitarios. Los proveedores técnicos que intervienen solo cuando hay conexión o inicio de sesión son:</p>
+                <ul>
+                    <li><strong>GitHub Pages:</strong> aloja los archivos de la aplicación.</li>
+                    <li><strong>Supabase:</strong> autentica la cuenta y guarda el respaldo, solo si iniciaste sesión.</li>
+                    <li><strong>Google:</strong> permite el inicio de sesión, solo si lo elegís.</li>
+                </ul>
+
+                <h2>Control y eliminación de datos</h2>
+                <ul>
+                    <li>Podés exportar tus datos en cualquier momento en PDF, CSV o JSON desde la app.</li>
+                    <li>Podés editar o eliminar mediciones individuales desde el historial.</li>
+                    <li>Podés borrar los datos locales desinstalando la app o limpiando los datos del sitio en el navegador.</li>
+                    <li>Si tenés una cuenta en la nube y querés eliminar por completo esa cuenta y el respaldo asociado, pedilo desde la página de soporte del proyecto. Incluí el correo de la cuenta para poder ubicarla.</li>
+                </ul>
+
+                <h2>Conservación y seguridad</h2>
+                <p>Los datos locales permanecen en tu dispositivo hasta que los borres. El respaldo en la nube permanece mientras la cuenta exista o hasta que pidas su eliminación. La app usa HTTPS en GitHub Pages y las reglas RLS de Supabase para limitar el acceso al dueño de cada cuenta. Ningún sistema es infalible; por eso el uso de la nube es opcional.</p>
+
+                <h2>Menores</h2>
+                <p>PresionApp está pensada para el registro personal de adultos. No está dirigida a menores de 13 años y no recopila a sabiendas datos de niños.</p>
+
+                <h2>Aviso médico</h2>
+                <div class="note">
+                    PresionApp es una herramienta de registro personal. No sustituye el diagnóstico, el tratamiento ni el consejo médico profesional. La clasificación de las mediciones es orientativa. Si tenés dudas sobre tu presión arterial, consultá a un profesional de la salud.
+                </div>
+
+                <h2>Cambios de esta política</h2>
+                <p>Si esta política cambia, se actualizará esta misma página con una nueva fecha. El uso continuado de la app después de un cambio implica que pudiste leer la versión vigente.</p>
+
+                <h2>Contacto</h2>
+                <!-- TODO: reemplazar por correo de soporte dedicado al publicar en Play Store -->
+                <p>Para consultas de privacidad, soporte o para pedir la eliminación de una cuenta en la nube, usá la página de incidencias del proyecto:</p>
+                <p><a href="https://github.com/cesarcard1981/PresionAPP/issues">https://github.com/cesarcard1981/PresionAPP/issues</a></p>
+            </div>
+
+            <div id="contentEn" class="hidden" lang="en">
+                <h1>Privacy Policy</h1>
+                <p class="updated">Last updated: 23 December 2026</p>
+                <p>PresionApp is a personal blood-pressure log. This summary is for Google Play and optional Google sign-in. The Spanish text above is the full policy.</p>
+                <h2>What is stored</h2>
+                <p>Readings can include systolic and diastolic values, pulse, date and time, notes, and optional details such as arm, position, and whether medication was taken. Optional profile data can include display name, age, medication, target values, language, theme, and reminder times. A profile photo stays on the device only.</p>
+                <h2>Local-first storage</h2>
+                <p>The app works without an account. In that case, readings and profile data stay on the device in IndexedDB or local browser storage.</p>
+                <h2>Optional cloud sync</h2>
+                <p>Cloud backup happens only if you sign in with Google or a magic email link. Readings and profile data then sync to your private Supabase account, protected by Row Level Security so each user can access only their own rows.</p>
+                <h2>Google sign-in</h2>
+                <p>If you choose Google sign-in, Google shares basic account data such as your email so the app can identify you. That data is used only for authentication and backup, not for advertising.</p>
+                <h2>No sale of data and no ads</h2>
+                <p>Health data is not sold or shared for marketing. There are no ads and no advertising trackers. GitHub Pages hosts the app. Supabase and Google are used only if you sign in.</p>
+                <h2>Your controls</h2>
+                <p>You can export PDF, CSV, or JSON at any time, delete individual readings in the app, and remove local data by clearing site data or uninstalling. To delete a cloud account and its backup, open a request on the project support page and include the account email.</p>
+                <h2>Medical notice</h2>
+                <p>PresionApp is a personal logging tool. It does not replace diagnosis, treatment, or professional medical advice.</p>
+                <h2>Contact</h2>
+                <!-- TODO: reemplazar por correo de soporte dedicado al publicar en Play Store -->
+                <p><a href="https://github.com/cesarcard1981/PresionAPP/issues">https://github.com/cesarcard1981/PresionAPP/issues</a></p>
+            </div>
+        </article>
+
+        <footer>
+            <a href="./">Volver a PresionApp</a>
+        </footer>
+    </div>
+    <script>
+        const esBtn = document.getElementById('langEs');
+        const enBtn = document.getElementById('langEn');
+        const es = document.getElementById('contentEs');
+        const en = document.getElementById('contentEn');
+        function show(lang) {
+            const english = lang === 'en';
+            es.classList.toggle('hidden', english);
+            en.classList.toggle('hidden', !english);
+            esBtn.setAttribute('aria-pressed', String(!english));
+            enBtn.setAttribute('aria-pressed', String(english));
+            document.documentElement.lang = english ? 'en' : 'es';
+        }
+        esBtn.addEventListener('click', () => show('es'));
+        enBtn.addEventListener('click', () => show('en'));
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

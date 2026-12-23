@@ -68,7 +68,10 @@ const T = {
         cloud_backup: 'Respaldar en la nube',
         account: 'Cuenta',
         sign_out: 'Cerrar sesión',
-        local_name: 'En este dispositivo'
+        local_name: 'En este dispositivo',
+        privacy_heading: 'Privacidad',
+        privacy_desc: 'Tus mediciones quedan en este dispositivo, salvo que elijas respaldarlas en tu cuenta.',
+        privacy_link: 'Política de Privacidad'
     },
     en: {
         last_measurement: 'Last measurement', weekly_avg: 'Weekly average',
@@ -111,7 +114,10 @@ const T = {
         cloud_backup: 'Back up to the cloud',
         account: 'Account',
         sign_out: 'Sign out',
-        local_name: 'On this device'
+        local_name: 'On this device',
+        privacy_heading: 'Privacy',
+        privacy_desc: 'Your readings stay on this device unless you choose to back them up to your account.',
+        privacy_link: 'Privacy Policy'
     }
 };
 
